@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leadership Academy · VRMS Herons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== SETTINGS: edit these ===== */
+/* TURN_IN_URL lives in the script below */
+:root{
+  --bg:#0f3533; --bg2:#134542; --panel:#f7f1e5; --panel2:#efe6d3; --line:#d8ccb3;
+  --ink:#1e2a2a; --muted:#5b6b6a; --teal:#1f6f6b; --teal2:#2a8f89; --coral:#e2694f; --gold:#f0b93a;
+  --green:#2f9e6a; --radius:16px;
+}
+*{box-sizing:border-box}
+button,input,textarea{font-family:Lexend,system-ui,sans-serif}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;
+  background-image:radial-gradient(circle at 10% 0%,#1d5c57 0,transparent 45%),radial-gradient(circle at 100% 40%,#17504c 0,transparent 40%)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 14px;color:#fff}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:56px;height:56px;flex:none}
+h1{font-size:clamp(30px,6vw,46px)}
+h1 span{color:var(--gold)}
+.tag{color:#cfe3df;margin:6px 0 0}
+nav{position:sticky;top:0;z-index:5;background:rgba(15,53,51,.94);backdrop-filter:blur(6px);border-bottom:1px solid #2b5e5a}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+nav a{color:#e8f3f1;text-decoration:none;white-space:nowrap;padding:6px 12px;border-radius:999px;font-weight:500;font-size:14px}
+nav a:hover{background:#1f5d58}
+section{margin:22px 0}
+.card{background:var(--panel);border-radius:var(--radius);padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.card h2{color:var(--teal);font-size:26px;margin-bottom:8px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:10px 16px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.teal{background:var(--teal);color:#fff}.btn.teal:hover{background:var(--teal2)}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.ghost{background:transparent;border:2px solid var(--teal);color:var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;background:#fff}
+textarea{min-height:64px;resize:vertical}
+
+/* player bar */
+.player{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.rank{display:flex;align-items:center;gap:14px}
+.rankbadge{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--panel2);border:3px solid var(--gold)}
+.rankname{font:800 24px Fraunces,serif;color:var(--teal)}
+.bar{height:12px;background:var(--panel2);border-radius:999px;overflow:hidden;margin-top:6px;min-width:220px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));width:0;transition:width .5s}
+.ladder{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ladder span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--panel2);color:var(--muted)}
+.ladder span.on{background:var(--teal);color:#fff}
+
+/* badge grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.badge{background:var(--panel);border-radius:var(--radius);padding:16px;cursor:pointer;border:3px solid transparent;transition:transform .15s,border-color .15s;position:relative}
+.badge:hover{transform:translateY(-3px);border-color:var(--gold)}
+.badge .ico{font-size:34px}
+.badge h3{font-size:21px;color:var(--teal);margin:6px 0 2px}
+.badge .def{font-size:14px;color:var(--muted);min-height:42px}
+.pips{display:flex;gap:6px;margin-top:10px}
+.pip{flex:1;height:8px;border-radius:999px;background:var(--panel2)}
+.pip.done{background:var(--green)}
+.earned{position:absolute;top:12px;right:12px;background:var(--gold);color:var(--ink);font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px;display:none}
+.badge.got .earned{display:block}
+.badge.got{border-color:var(--gold)}
+
+/* module modal */
+.modal{position:fixed;inset:0;background:rgba(5,20,19,.75);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;z-index:20;overflow-y:auto}
+.modal.open{display:flex}
+.sheet{background:var(--panel);border-radius:20px;max-width:760px;width:100%;padding:24px;position:relative}
+.close{position:absolute;top:14px;right:14px;background:var(--panel2);border:0;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer}
+.steps{display:flex;gap:8px;margin:14px 0}
+.steps button{flex:1;border:0;border-radius:10px;padding:10px;font-weight:600;font-size:14px;background:var(--panel2);color:var(--muted);cursor:pointer}
+.steps button.on{background:var(--teal);color:#fff}
+.steps button.ok::after{content:" ✓"}
+.pane{display:none}.pane.on{display:block}
+.tchart{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.tchart div{background:#fff;border-radius:12px;padding:12px;border:2px solid var(--line)}
+.tchart h4{margin:0 0 6px;font-weight:700;font-size:15px}
+.tchart .yes h4{color:var(--green)}.tchart .no h4{color:var(--coral)}
+.tchart ul{margin:0;padding-left:18px;font-size:14px}
+.q{background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;font-size:15px;cursor:pointer}
+.opt:hover{border-color:var(--teal)}
+.opt.right{background:#dff3e8;border-color:var(--green)}
+.opt.wrong{background:#fbe3dd;border-color:var(--coral)}
+.mission{background:#fff;border-left:6px solid var(--coral);border-radius:10px;padding:14px;margin:10px 0;font-size:17px}
+.note{font-size:13px;color:var(--muted)}
+
+/* game */
+.game{text-align:center}
+.scen{font-weight:500;font-size:22px;line-height:1.4;background:#fff;border-radius:14px;padding:22px;margin:14px 0;min-height:110px;display:grid;place-items:center;border:2px solid var(--line)}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.choice{border:0;border-radius:12px;padding:14px 8px;font-weight:700;font-size:15px;cursor:pointer;background:var(--teal);color:#fff}
+.choice:hover{background:var(--teal2)}
+.choice.right{background:var(--green)}.choice.wrong{background:var(--coral)}
+.hud{display:flex;justify-content:space-between;font-weight:700;color:var(--teal);flex-wrap:wrap;gap:8px}
+.fb{min-height:26px;font-weight:600;margin-top:10px}
+@media (max-width:640px){.choices{grid-template-columns:1fr 1fr}.tchart{grid-template-columns:1fr}.player{grid-template-columns:1fr}}
+footer{color:#cfe3df;text-align:center;padding:30px 0;font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--gold);color:var(--ink);font-weight:700;padding:12px 20px;border-radius:999px;transition:transform .3s;z-index:30}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f7f1e5"/><path d="M20 46c4-10 6-18 6-26 0-4 3-7 7-7 3 0 5 2 6 4l8-1-7 4c0 9-4 18-12 26" fill="none" stroke="#1f6f6b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="17" r="1.8" fill="#1f6f6b"/><path d="M26 48h14" stroke="#e2694f" stroke-width="4" stroke-linecap="round"/></svg>
+    <div>
+      <h1>Leadership <span>Academy</span></h1>
+      <p class="tag">The 8 Essentials of Servant Leadership. Mr. Nguyen's Leadership, View Ridge Middle School.</p>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#me">My Rank</a><a href="#badges">8 Essentials</a><a href="#game">🎮 Name That Essential</a><a href="#how">How It Works</a>
+</div></nav>
+
+<main class="wrap">
+  <!-- PLAYER -->
+  <section id="me" class="card">
+    <div id="nameGate">
+      <h2>Who's leading today?</h2>
+      <p class="muted">Type your first name and last initial (like <b>Nam N.</b>). Your progress saves on this laptop, so use the same laptop every class.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="nameIn" type="text" maxlength="24" placeholder="First name + last initial" style="max-width:320px"><button class="btn teal" id="nameGo">Start</button></div>
+    </div>
+    <div id="playerBox" style="display:none">
+      <div class="player">
+        <div class="rank">
+          <div class="rankbadge" id="rankIco">🥚</div>
+          <div>
+            <div class="muted" id="who"></div>
+            <div class="rankname" id="rankName">Recruit</div>
+            <div class="bar"><i id="rankBar"></i></div>
+            <div class="note" id="rankNext"></div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font:800 34px Fraunces,serif;color:var(--coral)" id="badgeCount">0 / 8</div>
+          <div class="muted">badges earned</div>
+          <button class="btn ghost" id="switchUser" style="margin-top:8px;padding:6px 12px;font-size:13px">Not you?</button>
+        </div>
+      </div>
+      <div class="ladder" id="ladder"></div>
+    </div>
+  </section>
+
+  <!-- BADGES -->
+  <section id="badges">
+    <h2 style="color:#fff;margin-bottom:12px">The 8 Essentials</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="card game">
+    <h2>🎮 Name That Essential</h2>
+    <p class="muted">Read the situation. Which of the 8 Essentials is it? 10 questions per round.</p>
+    <div id="gameStart">
+      <button class="btn coral" id="playBtn" style="font-size:18px;padding:14px 26px">Play</button>
+      <p class="note" id="bestLine"></p>
+    </div>
+    <div id="gamePlay" style="display:none">
+      <div class="hud"><span id="gQ">1 / 10</span><span id="gStreak">🔥 0</span><span id="gScore">Score 0</span></div>
+      <div class="scen" id="gScen"></div>
+      <div class="choices" id="gChoices"></div>
+      <div class="fb" id="gFb"></div>
+    </div>
+    <div id="gameEnd" style="display:none">
+      <h3 id="gFinal" style="font-size:30px;color:var(--teal);margin:10px 0"></h3>
+      <p id="gMsg"></p>
+      <button class="btn coral" id="againBtn">Play again</button>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how" class="card">
+    <h2>How the Academy works</h2>
+    <p>Every Essential is a badge. Each badge has 3 steps:</p>
+    <ol>
+      <li><b>Learn:</b> what it is and what it looks like.</li>
+      <li><b>Practice:</b> 3 quick questions. Get all 3 right (try as many times as you need).</li>
+      <li><b>Live It:</b> do the mission for real, then write one line about what happened.</li>
+    </ol>
+    <p>Finish all 3 and the badge is yours. Badges move you up the ranks:</p>
+    <p class="muted" id="rankList"></p>
+    <p class="note">Your progress saves on this laptop only. Mr. Nguyen's turn-in record is the official one.</p>
+  </section>
+</main>
+
+<footer>Leadership Academy · VRMS Herons · Fly Herons, Fly!<br>The 8 Essentials come from James C. Hunter's servant leadership work, as taught in the CharacterStrong curriculum.</footer>
+
+<!-- MODULE -->
+<div class="modal" id="modal"><div class="sheet">
+  <button class="close" id="closeM" aria-label="Close">×</button>
+  <div style="font-size:40px" id="mIco"></div>
+  <h2 style="font-size:32px;color:var(--teal)" id="mTitle"></h2>
+  <p style="font-size:18px;margin:6px 0 0" id="mDef"></p>
+  <div class="steps"><button data-p="learn" class="on" id="sLearn">1. Learn</button><button data-p="practice" id="sPractice">2. Practice</button><button data-p="live" id="sLive">3. Live It</button></div>
+
+  <div class="pane on" id="p-learn">
+    <div class="tchart"><div class="yes"><h4>Looks like</h4><ul id="mYes"></ul></div><div class="no"><h4>Doesn't look like</h4><ul id="mNo"></ul></div></div>
+    <p class="muted"><b>Think:</b> <span id="mThink"></span></p>
+    <button class="btn teal" id="learnDone">Got it → Practice</button>
+  </div>
+
+  <div class="pane" id="p-practice">
+    <div id="quiz"></div>
+    <div class="fb" id="qFb"></div>
+    <button class="btn ghost" id="qRetry" style="display:none">Try again</button>
+  </div>
+
+  <div class="pane" id="p-live">
+    <div class="mission" id="mMission"></div>
+    <label class="muted" for="liveTxt">What happened? (one line, required)</label>
+    <textarea id="liveTxt" maxlength="240" placeholder="Who, what, how did it go?"></textarea>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn coral" id="liveDone">I did it. Earn the badge</button>
+      <a class="btn ghost" id="turnIn" target="_blank" rel="noopener" style="display:none">Turn in to Mr. Nguyen</a>
+    </div>
+    <p class="note">You can come back and do this one after class.</p>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== SETTINGS ===== */
+const TURN_IN_URL = "";   // paste a Google Form link here to show a "Turn in" button on every Live It step
+const STORE = "leadershipAcademy.v1";
+
+/* ===== CONTENT ===== */
+const E = [
+ {id:"patience",name:"Patience",ico:"⏳",def:"Showing self-control, especially when things are slow, annoying, or not going your way.",
+  yes:["Waiting your turn without complaining","Letting someone finish their sentence","Staying calm when a plan changes"],
+  no:["Cutting in line","Snapping at a slow group member","Rage-quitting when you lose"],
+  think:"When is it hardest for you to be patient? Who notices when you are?",
+  mission:"Three times today, let someone else go first or finish talking before you jump in."},
+ {id:"kindness",name:"Kindness",ico:"💛",def:"Giving attention, appreciation, and encouragement to people, even ones you're not close with.",
+  yes:["Inviting someone sitting alone to join you","A specific compliment","Saying good morning first"],
+  no:["Only being nice to your friends","Ignoring the new kid","Laughing when someone messes up"],
+  think:"What's the difference between being nice and being kind?",
+  mission:"Give at least 5 genuine, specific compliments today."},
+ {id:"humility",name:"Humility",ico:"🙇",def:"Being real about who you are, without bragging or acting better than anyone.",
+  yes:["Thanking teammates after a win","Asking for help when you need it","Admitting someone else had the better idea"],
+  no:["Showing off a grade","Taking all the credit","Pretending you know something you don't"],
+  think:"Why do people trust leaders who admit what they don't know?",
+  mission:"Ask someone for advice on something they're better at than you."},
+ {id:"respect",name:"Respect",ico:"🤝",def:"Treating every person like they matter, because they do.",
+  yes:["Phone away when someone talks","Disagreeing without insults","Using people's names"],
+  no:["Talking over people","Eye-rolling at an idea","Making fun of how someone looks"],
+  think:"Who at school gets the least respect? What would change if they got more?",
+  mission:"Have one full conversation today with your phone away and your eyes on the other person."},
+ {id:"selflessness",name:"Selflessness",ico:"🫶",def:"Meeting other people's needs, even before your own wants.",
+  yes:["Giving up your turn so someone else can play","Helping clean up when it's not your job","Letting a friend pick the game"],
+  no:["Always choosing for yourself","Only helping when someone's watching","Keeping the best supplies for you"],
+  think:"Is it selfless if you expect something back?",
+  mission:"Let someone else choose today: the music, the game, the seat, or the snack."},
+ {id:"forgiveness",name:"Forgiveness",ico:"🕊️",def:"Letting go of a grudge when someone wrongs you.",
+  yes:["Accepting an apology and moving on","Not bringing up an old mistake","Giving someone a fresh start"],
+  no:["Getting back at someone","Holding it over them for weeks","Telling everyone what they did"],
+  think:"Who does a grudge actually hurt more: you or them?",
+  mission:"Write down a grudge you're holding. Then rip it up and throw it away."},
+ {id:"honesty",name:"Honesty",ico:"🔍",def:"Being truthful, even when a lie would be easier.",
+  yes:["Owning a mistake before anyone asks","Pointing out a grading error in your favor","Telling a friend the truth kindly"],
+  no:["Blaming someone else","Copying and calling it yours","Making excuses"],
+  think:"Why is one lie so hard to take back?",
+  mission:"Admit a mistake you made recently to someone, with no excuses."},
+ {id:"commitment",name:"Commitment",ico:"🏔️",def:"Sticking to your word and your choices, even when it gets hard.",
+  yes:["Showing up when you said you would","Finishing what you started","Keeping a daily dare going after missing a day"],
+  no:["Bailing when something better comes up","Quitting at the first hard part","Saying yes and not following through"],
+  think:"What's one thing you've stuck with the longest? What kept you going?",
+  mission:"Finish a task you've been putting off for a long time."}
+];
+const SCEN = [
+ ["patience","Your group partner is explaining something slowly. You wait instead of finishing their sentence."],
+ ["patience","The lunch line is super long. You stay calm and don't cut."],
+ ["patience","Your little brother asks the same question three times. You answer again without snapping."],
+ ["kindness","You notice a new kid sitting alone and invite them to your table."],
+ ["kindness","You tell a classmate exactly what you liked about their presentation."],
+ ["kindness","You're the first one to say good morning to the custodian."],
+ ["humility","You scored the winning goal and the first thing you do is thank your teammate for the pass."],
+ ["humility","You ask a classmate to help you with something they're better at."],
+ ["humility","Your idea didn't get picked. You say the other idea was better and help build it."],
+ ["respect","You put your phone away and look at your friend while they talk."],
+ ["respect","You disagree with someone's idea in class, but you say it without making fun of them."],
+ ["respect","You learn how to say a classmate's name the right way."],
+ ["selflessness","You give up your spot in the game so someone who hasn't played yet gets a turn."],
+ ["selflessness","You stay after to help clean up even though it isn't your job."],
+ ["selflessness","You let your friend pick the movie even though you really wanted a different one."],
+ ["forgiveness","A friend apologizes for leaving you out. You accept it and don't bring it up again."],
+ ["forgiveness","Someone bumped your tray last week. You let it go instead of getting them back."],
+ ["forgiveness","Your sibling broke your charger. You're mad, but you don't hold it over them all week."],
+ ["honesty","Your quiz was graded wrong in your favor. You tell the teacher."],
+ ["honesty","You broke a supply and tell Mr. Nguyen before anyone asks."],
+ ["honesty","Your friend asks if their song is ready to post. You kindly tell them the truth: not yet."],
+ ["commitment","You said you'd help decorate the commons, so you show up even though your friends are going to the gym."],
+ ["commitment","You missed a day of your CharacterDare, but you keep going the next day."],
+ ["commitment","Practice got hard and boring, but you finish the season like you promised."]
+];
+const RANKS = [
+ {at:0,name:"Recruit",ico:"🥚"},{at:1,name:"Helper",ico:"🐣"},{at:3,name:"Teammate",ico:"🐥"},
+ {at:5,name:"Captain",ico:"🦩"},{at:7,name:"Guide",ico:"🪶"},{at:8,name:"Servant Leader",ico:"👑"}
+];
+
+/* ===== STATE ===== */
+let db = {}; try{ db = JSON.parse(localStorage.getItem(STORE)) || {}; }catch(e){ db = {}; }
+let me = db._last || null;
+function save(){ try{ db._last = me; localStorage.setItem(STORE, JSON.stringify(db)); }catch(e){} }
+function P(){ if(!db[me]) db[me] = {mods:{}, best:0}; return db[me]; }
+function mod(id){ const p=P(); if(!p.mods[id]) p.mods[id]={learn:false,practice:false,live:false,line:""}; return p.mods[id]; }
+function earned(id){ const m=P().mods[id]; return m && m.learn && m.practice && m.live; }
+function count(){ return E.filter(e=>earned(e.id)).length; }
+const $ = s => document.querySelector(s);
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2400); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+const nameOf = id => E.find(e=>e.id===id).name;
+
+/* ===== PLAYER ===== */
+function renderPlayer(){
+  if(!me){ $("#nameGate").style.display="block"; $("#playerBox").style.display="none"; return; }
+  $("#nameGate").style.display="none"; $("#playerBox").style.display="block";
+  const n = count(); let r = RANKS[0], nx = null;
+  RANKS.forEach((k,i)=>{ if(n>=k.at){ r=k; nx=RANKS[i+1]||null; } });
+  $("#who").textContent = me; $("#rankName").textContent = r.name; $("#rankIco").textContent = r.ico;
+  $("#badgeCount").textContent = n + " / 8"; $("#rankBar").style.width = (n/8*100)+"%";
+  $("#rankNext").textContent = nx ? (nx.at-n)+" more badge"+(nx.at-n>1?"s":"")+" to "+nx.name : "You made it. Servant Leader.";
+  $("#ladder").innerHTML = RANKS.map(k=>`<span class="${n>=k.at?'on':''}">${k.ico} ${k.name}</span>`).join("");
+}
+$("#nameGo").onclick = ()=>{ const v=$("#nameIn").value.trim(); if(v.length<2) return; me=v; P(); save(); renderAll(); };
+$("#nameIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#nameGo").click(); });
+$("#switchUser").onclick = ()=>{ me=null; save(); $("#nameIn").value=""; renderAll(); };
+$("#rankList").textContent = RANKS.map(k=>k.ico+" "+k.name+" ("+k.at+")").join("  →  ");
+
+/* ===== GRID ===== */
+function renderGrid(){
+  $("#grid").innerHTML = E.map(e=>{
+    const m = me ? (P().mods[e.id]||{}) : {};
+    return `<div class="badge ${me&&earned(e.id)?'got':''}" data-id="${e.id}" tabindex="0">
+      <span class="earned">EARNED</span><div class="ico">${e.ico}</div><h3>${e.name}</h3>
+      <div class="def">${e.def}</div>
+      <div class="pips"><span class="pip ${m.learn?'done':''}"></span><span class="pip ${m.practice?'done':''}"></span><span class="pip ${m.live?'done':''}"></span></div></div>`;
+  }).join("");
+  document.querySelectorAll(".badge").forEach(b=>{
+    b.onclick=()=>openMod(b.dataset.id);
+    b.onkeydown=ev=>{ if(ev.key==="Enter") openMod(b.dataset.id); };
+  });
+}
+
+/* ===== MODULE ===== */
+let cur=null;
+function openMod(id){
+  if(!me){ toast("Type your name first!"); $("#nameIn").focus(); location.hash="#me"; return; }
+  cur = E.find(e=>e.id===id); const m = mod(id);
+  $("#mIco").textContent=cur.ico; $("#mTitle").textContent=cur.name; $("#mDef").textContent=cur.def;
+  $("#mYes").innerHTML=cur.yes.map(x=>`<li>${x}</li>`).join(""); $("#mNo").innerHTML=cur.no.map(x=>`<li>${x}</li>`).join("");
+  $("#mThink").textContent=cur.think; $("#mMission").textContent="🎯 Mission: "+cur.mission;
+  $("#liveTxt").value=m.line||"";
+  if(TURN_IN_URL){ $("#turnIn").href=TURN_IN_URL; $("#turnIn").style.display="inline-flex"; }
+  marks(); show(m.learn ? (m.practice ? "live":"practice") : "learn");
+  $("#modal").classList.add("open");
+}
+function marks(){ const m=mod(cur.id); $("#sLearn").classList.toggle("ok",m.learn); $("#sPractice").classList.toggle("ok",m.practice); $("#sLive").classList.toggle("ok",m.live); }
+function show(p){
+  ["learn","practice","live"].forEach(k=>{ $("#p-"+k).classList.toggle("on",k===p); });
+  document.querySelectorAll(".steps button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+  if(p==="practice") buildQuiz();
+}
+document.querySelectorAll(".steps button").forEach(b=>b.onclick=()=>show(b.dataset.p));
+$("#closeM").onclick=()=>{ $("#modal").classList.remove("open"); renderAll(); };
+$("#modal").onclick=e=>{ if(e.target.id==="modal") $("#closeM").click(); };
+$("#learnDone").onclick=()=>{ mod(cur.id).learn=true; save(); marks(); show("practice"); };
+
+/* quiz: 3 questions, each "which one shows X?" with 1 right + 2 from other essentials */
+let qs=[], qRight=0, qDone=0;
+function buildQuiz(){
+  const mine = shuffle(SCEN.filter(s=>s[0]===cur.id)).slice(0,3);
+  // 6 unique distractors, each from a different Essential when possible
+  const pool = shuffle(SCEN.filter(s=>s[0]!==cur.id)); const used=new Set(), picks=[];
+  pool.forEach(s=>{ if(picks.length<6 && !used.has(s[0])){ used.add(s[0]); picks.push(s); } });
+  pool.forEach(s=>{ if(picks.length<6 && !picks.includes(s)) picks.push(s); });
+  qs = mine.map((r,i)=>shuffle([r,picks[i*2],picks[i*2+1]]).map(x=>({t:x[1],ok:x[0]===cur.id,from:x[0]})));
+  qRight=0; qDone=0; $("#qFb").textContent=""; $("#qRetry").style.display="none";
+  $("#quiz").innerHTML = qs.map((opts,i)=>`<div class="q"><b>${i+1}. Which one shows ${cur.name.toLowerCase()}?</b><div class="opts">${opts.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${o.t}</button>`).join("")}</div></div>`).join("");
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.q, o=qs[i][+b.dataset.o]; const box=b.parentElement;
+    if(box.dataset.done) return; box.dataset.done=1; qDone++;
+    if(o.ok){ b.classList.add("right"); qRight++; }
+    else { b.classList.add("wrong"); b.insertAdjacentHTML("beforeend",` <span class="note">(that's ${nameOf(o.from)})</span>`);
+      box.querySelectorAll(".opt").forEach((x,j)=>{ if(qs[i][j].ok) x.classList.add("right"); }); }
+    if(qDone===3){
+      if(qRight===3){ mod(cur.id).practice=true; save(); marks(); $("#qFb").textContent="3 for 3! On to Live It."; setTimeout(()=>show("live"),1100); }
+      else { $("#qFb").textContent=qRight+" / 3. Need all 3. You got this."; $("#qRetry").style.display="inline-flex"; }
+    }
+  });
+}
+$("#qRetry").onclick=buildQuiz;
+
+$("#liveDone").onclick=()=>{
+  const m=mod(cur.id); const t=$("#liveTxt").value.trim();
+  if(!m.learn||!m.practice){ toast("Finish Learn and Practice first"); return; }
+  if(t.length<5){ toast("Write one line about what happened"); $("#liveTxt").focus(); return; }
+  const before=count(); m.line=t; m.live=true; save(); marks();
+  if(count()>before) toast(cur.ico+" "+cur.name+" badge earned!");
+  setTimeout(()=>$("#closeM").click(),900);
+};
+
+/* ===== GAME ===== */
+let gq=[], gi=0, gScore=0, gStreak=0, gLock=false;
+function bestLine(){ $("#bestLine").textContent = me && P().best ? "Your best: "+P().best+" / 10" : ""; }
+function startGame(){
+  gq = shuffle(SCEN).slice(0,10); gi=0; gScore=0; gStreak=0;
+  $("#gameStart").style.display="none"; $("#gameEnd").style.display="none"; $("#gamePlay").style.display="block"; nextQ();
+}
+function nextQ(){
+  gLock=false; const [ans,txt]=gq[gi];
+  const wrong = shuffle(E.map(e=>e.id).filter(x=>x!==ans)).slice(0,3);
+  const opts = shuffle([ans,...wrong]);
+  $("#gQ").textContent=(gi+1)+" / 10"; $("#gScore").textContent="Score "+gScore; $("#gStreak").textContent="🔥 "+gStreak;
+  $("#gScen").textContent=txt; $("#gFb").textContent="";
+  $("#gChoices").innerHTML = opts.map(o=>`<button class="choice" data-o="${o}">${E.find(e=>e.id===o).ico} ${nameOf(o)}</button>`).join("");
+  document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
+    if(gLock) return; gLock=true;
+    if(b.dataset.o===ans){ b.classList.add("right"); gScore++; gStreak++; $("#gFb").textContent = gStreak>=3 ? "🔥 "+gStreak+" in a row!" : "Yes!"; }
+    else { b.classList.add("wrong"); gStreak=0; document.querySelector(`.choice[data-o="${ans}"]`).classList.add("right"); $("#gFb").textContent="That one's "+nameOf(ans)+"."; }
+    $("#gScore").textContent="Score "+gScore; $("#gStreak").textContent="🔥 "+gStreak;
+    setTimeout(()=>{ gi++; gi<10 ? nextQ() : endGame(); },1300);
+  });
+}
+function endGame(){
+  $("#gamePlay").style.display="none"; $("#gameEnd").style.display="block";
+  $("#gFinal").textContent=gScore+" / 10";
+  let msg = gScore===10 ? "Perfect round. You know your Essentials." : gScore>=7 ? "Strong. Go for 10." : "Read the badge cards, then run it back.";
+  if(me && gScore>(P().best||0)){ P().best=gScore; save(); msg+=" New personal best!"; }
+  $("#gMsg").textContent=msg; bestLine();
+}
+$("#playBtn").onclick=startGame; $("#againBtn").onclick=startGame;
+
+function renderAll(){ renderPlayer(); renderGrid(); bestLine(); }
+renderAll();
+</script>
+</body>
+</html>
